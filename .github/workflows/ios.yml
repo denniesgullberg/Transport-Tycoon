@@ -40,6 +40,8 @@ jobs:
           xcrun simctl ui "$UDID" appearance dark && sleep 3 && xcrun simctl io "$UDID" screenshot shot-dark.png
           # the app must still be running
           xcrun simctl spawn "$UDID" launchctl list | grep -q transportco
+          # small copies in the log, for a quick look without downloading the artifact
+          for f in shot-menu shot-dark; do sips -Z 700 -s format jpeg -s formatOptions 60 $f.png --out $f.jpg >/dev/null; echo "==$f=="; base64 -i $f.jpg | tr -d '\n'; echo; echo "==end=="; done
       - uses: actions/upload-artifact@v4
         with:
           name: TransportCo-simulator
