@@ -1,0 +1,59 @@
+# Builds the iOS app on a Mac in the cloud.
+# Every push to main: tests, then a simulator build (no Apple account needed), saved as an artifact.
+# With the four App Store Connect secrets set, it also signs the app and uploads it to TestFlight.
+name: iOS app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Game tests
+        run: npx playwright install chromium && npm test
+      - name: Web build and Capacitor sync
+        run: npm run ios
+      - name: Simulator build
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          cd build/Build/Products/Debug-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/TransportCo-simulator.zip" App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TransportCo-simulator
+          path: TransportCo-simulator.zip
+
+      - name: Check TestFlight secrets
+        id: secrets
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: echo "ready=$([ -n "$KEY" ] && [ -n "$TEAM" ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - name: Archive, sign and upload to TestFlight
+        if: steps.secrets.outputs.ready == 'yes'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$KEY_PATH"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY_PATH -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" $AUTH archive
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist ios/export/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" $AUTH

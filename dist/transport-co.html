@@ -172,6 +172,7 @@ body.menu-open #wins{z-index:110}
 @media (max-width:380px){.tool{width:54px}.tb-txt b{font-size:12px}#smoney{font-size:14px;padding:4px 8px}.ib{min-width:32px}}
 @media (prefers-reduced-motion:reduce){.win,#toast{animation:none;transition:none}}
 #planbar{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--dockh,80px) + 8px);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:999px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}#planbar[hidden]{display:none}#planbar .gb{min-height:40px;border-radius:999px;padding:8px 16px}
+html.in-app,html.in-app body{-webkit-touch-callout:none;overscroll-behavior:none}
 </style>
 <div id="app">
   <div id="stage"><canvas id="map"></canvas>
@@ -6938,6 +6939,7 @@ async function cloudDelete(id, db, uid) {
   await meta.delete();
 }
 function cloudSection(box) {
+  if (!CLOUD.ready && window.__ttApp) { box.innerHTML = "<h4>Saved on this device</h4><p class='dim small'>Saves are kept in the app's files. To move a game to another device, use Export and Import.</p>"; return; }
   if (!CLOUD.ready) { box.innerHTML = "<h4>Cloud saves</h4><p class='dim small'>Open the game in Claude while signed in to keep saves in your account and load them on any device.</p>"; return; }
   let armed = null;
   const render = async () => {
@@ -7028,6 +7030,7 @@ function raceWindow() {
   }, { live: 2000 });
 }
 function onlineView() {
+  if (!ONLINE.room && window.__ttApp) return "<p class='dim'>Online races are not in the iPhone app yet. Play them in the web version of the game.</p><p class='dim'>Your saves in the app are kept on this device.</p>";
   if (!ONLINE.room) return "<p class='dim'>Online races work when this game is opened in Claude. Share it from the Share menu, then everyone opens it, joins the same race code and plays the same map.</p><p class='dim'>Cloud saves are under Saved games.</p>";
   return "<label>Your company name</label><input id='on-name' maxlength='30' value='" + esc(ONLINE.name || "Oakwood Transport") + "' aria-label='Your company name'>" +
     "<label>Race code</label><div class='row'><input id='on-code' maxlength='12' value='" + esc(ONLINE.code || randomCode()) + "' aria-label='Race code'><button class='gb sm' data-act='on-new'>New code</button></div>" +
@@ -8552,6 +8555,13 @@ const TESTS = [
     const od = draw, before = frameErrors; let calls = 0; draw = () => { calls++; throw new Error("test"); };
     try { frame(performance.now()); frame(performance.now() + 16); } finally { draw = od; }
     eq(frameErrors - before, 2, "both errors caught"); eq(calls, 2, "kept going");
+  }],
+  ["app", "In the iOS app, online and cloud sections explain what works there", () => {
+    const keep = window.__ttApp, room = ONLINE.room, ready = CLOUD.ready; window.__ttApp = true; ONLINE.room = null; CLOUD.ready = false;
+    try {
+      assert(/iPhone app/.test(onlineView()), "online tab");
+      const box = document.createElement("div"); cloudSection(box); assert(/this device/.test(box.textContent), "saves note");
+    } finally { window.__ttApp = keep; ONLINE.room = room; CLOUD.ready = ready; }
   }],
   ["look", "Tool dock and top bar use icons with short labels", () => {
     startGame({ climate: "temperate", difficulty: "easy", mapSize: 64, towns: 8, rivals: 0, startYear: 1950, seed: "1" }); buildToolbar();

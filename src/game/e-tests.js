@@ -992,6 +992,13 @@ const TESTS = [
     try { frame(performance.now()); frame(performance.now() + 16); } finally { draw = od; }
     eq(frameErrors - before, 2, "both errors caught"); eq(calls, 2, "kept going");
   }],
+  ["app", "In the iOS app, online and cloud sections explain what works there", () => {
+    const keep = window.__ttApp, room = ONLINE.room, ready = CLOUD.ready; window.__ttApp = true; ONLINE.room = null; CLOUD.ready = false;
+    try {
+      assert(/iPhone app/.test(onlineView()), "online tab");
+      const box = document.createElement("div"); cloudSection(box); assert(/this device/.test(box.textContent), "saves note");
+    } finally { window.__ttApp = keep; ONLINE.room = room; CLOUD.ready = ready; }
+  }],
   ["look", "Tool dock and top bar use icons with short labels", () => {
     startGame({ climate: "temperate", difficulty: "easy", mapSize: 64, towns: 8, rivals: 0, startYear: 1950, seed: "1" }); buildToolbar();
     const tools = [...document.querySelectorAll("#tools .tool")];

@@ -1,0 +1,15 @@
+{
+  "appId": "com.denniesgullberg.transportco",
+  "appName": "Transport & Co.",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#203018",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#203018", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true }
+  }
+}

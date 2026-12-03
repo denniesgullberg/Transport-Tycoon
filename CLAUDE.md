@@ -17,3 +17,9 @@ All game code lives in this repo. Lovable is no longer used.
 - Phone first: windows must fit 400 px wide, and tap targets stay at least 34 px tall.
 - Raise windows with z-index, never by moving their DOM node on pointerdown (that swallows the click).
 - Player-facing text is plain and short, without AI-style phrasing.
+
+## iOS app
+
+- The iOS app wraps the same game with Capacitor (`ios/`, `capacitor.config.json`). `npm run ios` builds `www/index.html` (no web fonts, plus the native bridge in `src/app/native.ts`) and syncs it into the Xcode project.
+- `.github/workflows/ios.yml` runs the tests and a simulator build on every push to `main`. With the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` and `APPLE_TEAM_ID` set, it also uploads a signed build to TestFlight.
+- Bump `MARKETING_VERSION` in `ios/App/App.xcodeproj/project.pbxproj` with the game version. The icon is drawn by `scripts/make-icons.py`.

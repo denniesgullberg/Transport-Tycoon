@@ -7,11 +7,23 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs && node scripts/test.mjs",
-    "typecheck": "tsc --noEmit --strict --target es2020 --module esnext --moduleResolution bundler --lib es2020,dom src/engine/*.ts"
+    "typecheck": "tsc --noEmit --strict --target es2020 --module esnext --moduleResolution bundler --lib es2020,dom src/engine/*.ts",
+    "ios": "node scripts/build-ios.mjs && npx cap sync ios",
+    "icons": "python3 scripts/make-icons.py ."
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "esbuild": "^0.28.2",
     "playwright": "1.63.0",
     "typescript": "^5.4.5"
+  },
+  "dependencies": {
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/haptics": "^7.0.5",
+    "@capacitor/ios": "^7.6.11",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6"
   }
 }

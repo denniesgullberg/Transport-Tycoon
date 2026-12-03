@@ -47,3 +47,7 @@ npm test
 The test suite also runs inside the game: Menu, then Test panel, then Run all tests. The test panel also has demo buttons that build a working line for each kind of transport.
 
 `npm run typecheck` checks the engine modules with TypeScript.
+
+## iOS app
+
+The game also builds as an iPhone and iPad app with Capacitor. `npm run ios` prepares the Xcode project in `ios/`. GitHub Actions builds it on a Mac for every push (see `.github/workflows/ios.yml`) and can send it to TestFlight once the App Store Connect secrets are set. Saves in the app are mirrored to files in the app's Documents folder, and buildings, income and crashes give haptic feedback.

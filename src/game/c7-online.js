@@ -45,6 +45,7 @@ async function cloudDelete(id, db, uid) {
   await meta.delete();
 }
 function cloudSection(box) {
+  if (!CLOUD.ready && window.__ttApp) { box.innerHTML = "<h4>Saved on this device</h4><p class='dim small'>Saves are kept in the app's files. To move a game to another device, use Export and Import.</p>"; return; }
   if (!CLOUD.ready) { box.innerHTML = "<h4>Cloud saves</h4><p class='dim small'>Open the game in Claude while signed in to keep saves in your account and load them on any device.</p>"; return; }
   let armed = null;
   const render = async () => {
@@ -135,6 +136,7 @@ function raceWindow() {
   }, { live: 2000 });
 }
 function onlineView() {
+  if (!ONLINE.room && window.__ttApp) return "<p class='dim'>Online races are not in the iPhone app yet. Play them in the web version of the game.</p><p class='dim'>Your saves in the app are kept on this device.</p>";
   if (!ONLINE.room) return "<p class='dim'>Online races work when this game is opened in Claude. Share it from the Share menu, then everyone opens it, joins the same race code and plays the same map.</p><p class='dim'>Cloud saves are under Saved games.</p>";
   return "<label>Your company name</label><input id='on-name' maxlength='30' value='" + esc(ONLINE.name || "Oakwood Transport") + "' aria-label='Your company name'>" +
     "<label>Race code</label><div class='row'><input id='on-code' maxlength='12' value='" + esc(ONLINE.code || randomCode()) + "' aria-label='Race code'><button class='gb sm' data-act='on-new'>New code</button></div>" +
