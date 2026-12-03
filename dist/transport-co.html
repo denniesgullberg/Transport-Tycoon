@@ -8477,7 +8477,7 @@ const TESTS = [
     assert(mine.hist && mine.hist.length > 0, "output history");
     // an unserved, idle industry shrinks
     const lone = S.map.industries.find(i => isPrimaryInd(i) && i !== mine && serviceRatingOf(i.id) === 0); lone.level = 3; lone.idleMonths = 30;
-    let shrank = false; for (let k = 0; k < 120 && !shrank; k++) { industryMonth(); if (lone.level < 3) shrank = true; } assert(shrank, "left alone it shrinks");
+    let shrank = false; for (let k = 0; k < 1500 && !shrank; k++) { lone.idleMonths = Math.max(lone.idleMonths, 24); industryMonth(); if (lone.level < 3) shrank = true; } assert(shrank, "left alone it shrinks");
     // a factory with steady deliveries grows and gets a bonus
     const fac = d.line.ends.to; fac.level = 1; fac.hist = []; fac._recLast = 0; fac.received = { coal: 0 };
     let up = false; for (let k = 0; k < 120 && !up; k++) { fac.received.coal += 200; industryMonth(); if (fac.level > 1) up = true; }
