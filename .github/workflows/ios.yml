@@ -29,10 +29,23 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           cd build/Build/Products/Debug-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/TransportCo-simulator.zip" App.app
+      - name: Launch in the simulator and take screenshots
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone 16') or x['name'].startswith('iPhone 1')))")
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" com.denniesgullberg.transportco
+          sleep 12 && xcrun simctl io "$UDID" screenshot shot-menu.png
+          xcrun simctl ui "$UDID" appearance dark && sleep 3 && xcrun simctl io "$UDID" screenshot shot-dark.png
+          # the app must still be running
+          xcrun simctl spawn "$UDID" launchctl list | grep -q transportco
       - uses: actions/upload-artifact@v4
         with:
           name: TransportCo-simulator
-          path: TransportCo-simulator.zip
+          path: |
+            TransportCo-simulator.zip
+            shot-*.png
 
       - name: Check TestFlight secrets
         id: secrets
